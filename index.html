@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guía Mundial Nuevo León</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: #f4f6f9;
+}
+
+header {
+    background: #0a2540;
+    color: white;
+    padding: 15px;
+    text-align: center;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+#map {
+    height: 60vh;
+}
+
+.controls {
+    display: flex;
+    justify-content: space-around;
+    padding: 10px;
+    background: white;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+button {
+    border: none;
+    padding: 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.estadio { background: #e74c3c; color: white; }
+.hotel { background: #3498db; color: white; }
+.restaurante { background: #f39c12; color: white; }
+.turismo { background: #27ae60; color: white; }
+
+.lista {
+    padding: 15px;
+}
+
+.card {
+    background: white;
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 12px;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+}
+
+.card h3 {
+    margin: 0;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>🌎 Guía Mundial Nuevo León 2026</header>
+
+<div id="map"></div>
+
+<div class="controls">
+    <button class="estadio" onclick="filtrar('estadio')">⚽ Estadios</button>
+    <button class="hotel" onclick="filtrar('hotel')">🏨 Hoteles</button>
+    <button class="restaurante" onclick="filtrar('restaurante')">🍔 Restaurantes</button>
+    <button class="turismo" onclick="filtrar('turismo')">📍 Turismo</button>
+</div>
+
+<div class="lista" id="lista"></div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+// Crear mapa
+var map = L.map('map').setView([25.6866, -100.3161], 12);
+
+// Cargar mapa base
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+// Datos
+var lugares = [
+    {nombre: "Estadio BBVA", tipo: "estadio", coords: [25.6697, -100.2447]},
+    {nombre: "Estadio Universitario", tipo: "estadio", coords: [25.7237, -100.3126]},
+    
+    {nombre: "Hotel Safi", tipo: "hotel", coords: [25.666, -100.316]},
+    {nombre: "Hotel Camino Real", tipo: "hotel", coords: [25.653, -100.287]},
+    
+    {nombre: "El Rey del Cabrito", tipo: "restaurante", coords: [25.6665, -100.315]},
+    {nombre: "La Nacional", tipo: "restaurante", coords: [25.658, -100.303]},
+    
+    {nombre: "Parque Fundidora", tipo: "turismo", coords: [25.678, -100.286]},
+    {nombre: "Cola de Caballo", tipo: "turismo", coords: [25.363, -100.162]}
+];
+
+var marcadores = [];
+
+// Función para mostrar lugares
+function mostrarLugares(filtro = null) {
+    marcadores.forEach(m => map.removeLayer(m));
+    marcadores = [];
+
+    document.getElementById("lista").innerHTML = "";
+
+    lugares.forEach(lugar => {
+        if (!filtro || lugar.tipo === filtro) {
+
+            var marker = L.marker(lugar.coords).addTo(map)
+                .bindPopup("<b>" + lugar.nombre + "</b>");
+
+            marcadores.push(marker);
+
+            // Lista visual
+            var card = document.createElement("div");
+            card.className = "card";
+            card.innerHTML = "<h3>" + lugar.nombre + "</h3><p>Tipo: " + lugar.tipo + "</p>";
+            document.getElementById("lista").appendChild(card);
+        }
+    });
+}
+
+// Filtrar
+function filtrar(tipo) {
+    mostrarLugares(tipo);
+}
+
+// Inicial
+mostrarLugares();
+
+</script>
+
+</body>
+</html>
